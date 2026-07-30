@@ -35,18 +35,42 @@ client.on('ready', () => {
 });
 
 client.on('message', async message => {
+    try {
+        const bodyText = (message.body || '').trim().toLowerCase();
+        if (bodyText !== '.st') return;
 
-    if (message.hasMedia) {
-        const media = await message.downloadMedia();
+        let targetMedia = null;
 
-        const buffer = Buffer.from(media.data, 'base64');
+        if (message.hasQuotedMsg) {
+            const quotedMsg = await message.getQuotedMessage();
+            if (quotedMsg && quotedMsg.hasMedia) {
+                targetMedia = await quotedMsg.downloadMedia();
+            }
+        } else if (message.hasMedia) {
+            targetMedia = await message.downloadMedia();
+        }
 
+        if (!targetMedia || !targetMedia.mimetype || !targetMedia.mimetype.startsWith('image/')) {
+            return;
+        }
+
+        const buffer = Buffer.from(targetMedia.data, 'base64');
+
+        // Buat efek burik / turun resolusi (pixelated):
+        // 1. Downscale ke ukuran kecil (48x48)
+        // 2. Upscale ke 512x512 menggunakan nearest neighbor interpolation
+        // 3. Simpan sebagai WebP dengan kualitas kompresi rendah
         const stickerBuffer = await sharp(buffer)
-            .resize(512, 512, {
-                fit: "contain",
+            .resize(48, 48, {
+                fit: 'contain',
                 background: { r: 0, g: 0, b: 0, alpha: 0 }
             })
-            .webp()
+            .resize(512, 512, {
+                kernel: sharp.kernel.nearest,
+                fit: 'contain',
+                background: { r: 0, g: 0, b: 0, alpha: 0 }
+            })
+            .webp({ quality: 10 })
             .toBuffer();
 
         const sticker = new MessageMedia(
@@ -54,9 +78,10 @@ client.on('message', async message => {
             stickerBuffer.toString('base64')
         );
 
-        client.sendMessage(message.from, sticker, { sendMediaAsSticker: true });
+        await client.sendMessage(message.from, sticker, { sendMediaAsSticker: true });
+    } catch (err) {
+        console.error('Error processing sticker:', err);
     }
-
 });
 
 client.initialize();

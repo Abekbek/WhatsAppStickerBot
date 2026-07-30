@@ -1,11 +1,12 @@
 # WhatsApp Sticker Bot
 
-A WhatsApp bot that automatically converts any image you send into a sticker. Built with [whatsapp-web.js](https://github.com/pedroslopez/whatsapp-web.js) and [Sharp](https://sharp.pixelplumbing.com/).
+A WhatsApp bot that converts images into low-res / pixelated ("burik") stickers when requested with the `.st` command. Built with [whatsapp-web.js](https://github.com/pedroslopez/whatsapp-web.js) and [Sharp](https://sharp.pixelplumbing.com/).
 
 ## Features
 
-- Automatically converts images to stickers
-- Resizes images to 512×512 (WhatsApp sticker standard) with transparent padding
+- Converts images to low-resolution / pixelated ("burik") stickers
+- Triggered specifically when sending `.st` (replying to an image or as an image caption)
+- Resizes images to 512×512 (WhatsApp sticker standard) with nearest-neighbor pixelation
 - Persistent login via `LocalAuth` — scan the QR code only once
 - Fast image processing with Sharp
 
@@ -41,7 +42,9 @@ A WhatsApp bot that automatically converts any image you send into a sticker. Bu
 
 3. Once connected, you'll see `Bot is ready to use!` in the terminal.
 
-4. Send any image to the linked WhatsApp number — the bot will reply with a sticker version of that image.
+4. To make a sticker:
+   - Reply to any image message with `.st`
+   - Or send an image with `.st` as the caption
 
 ## Switching WhatsApp Accounts
 
